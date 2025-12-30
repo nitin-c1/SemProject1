@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lost & Found Admin</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #0b1220, #020617);
+  color: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+header {
+  height: 56px;
+  background: #020617;
+  border-bottom: 1px solid #1f2937;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+
+header span {
+  font-weight: 600;
+}
+
+/* TOGGLE */
+.toggle-bar {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 14px;
+}
+
+.toggle-btn {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 1px solid #1f2937;
+  background: #020617;
+  color: #e5e7eb;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.toggle-btn.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+/* MAIN */
+.main {
+  flex: 1;
+  max-width: 1400px;
+  margin: auto;
+  width: 100%;
+  padding: 16px;
+}
+
+/* PANEL */
+.panel {
+  height: 100%;
+  background: rgba(2,6,23,0.95);
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  padding: 16px;
+  display: none;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 14px;
+}
+
+.panel.active {
+  display: grid;
+}
+
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.lost-dot { background: #fb923c; }
+.found-dot { background: #34d399; }
+
+/* STATS */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+}
+
+.stat {
+  background: #020617;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.stat b {
+  font-size: 18px;
+  display: block;
+}
+
+/* SEARCH */
+.search {
+  width: 100%;
+  padding: 10px;
+  background: #020617;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  color: #e5e7eb;
+}
+
+/* LIST */
+.list {
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.item {
+  border: 1px solid #1f2937;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.item:hover {
+  border-color: #334155;
+  background: #020617;
+}
+
+.item h4 {
+  margin-bottom: 6px;
+}
+
+/* INFO */
+.info {
+  font-size: 12px;
+  color: #cbd5f5;
+  line-height: 1.6;
+}
+
+/* MODAL */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-box {
+  width: 420px;
+  background: #020617;
+  border: 1px solid #1f2937;
+  border-radius: 16px;
+  padding: 22px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+
+button {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+}
+
+.item.selected {
+  border-color: #1d4ed8;
+  background: rgba(29,78,216,0.15);
+}
+
+.match-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #020617;
+  border: 1px solid #1f2937;
+  padding: 12px 20px;
+  border-radius: 14px;
+  display: none;
+  gap: 12px;
+  align-items: center;
+}
+
+.match-bar button {
+  background: #22c55e;
+  color: black;
+  font-weight: 600;
+}
+
+
+.primary {
+  background: #f97316;
+  color: black;
+}
+</style>
+</head>
+
+<body>
+
+<header style="display:flex;justify-content:space-between;align-items:center">
+  <span>🔵 Lost & Found</span>
+
+  <div style="display:flex;gap:12px;align-items:center">
+    <span>Admin</span>
+    <button onclick="logoutAdmin()" 
+      style="
+        padding:6px 14px;
+        border-radius:8px;
+        border:none;
+        cursor:pointer;
+        background:#ef4444;
+        color:white;
+        font-weight:500;
+      ">
+      Logout
+    </button>
+  </div>
+</header>
+
+
+<div class="toggle-bar">
+  <button class="toggle-btn active" onclick="showPanel('lost', this)">Lost Items</button>
+  <button class="toggle-btn" onclick="showPanel('found', this)">Found Items</button>
+</div>
+
+<div class="main">
+
+  <!-- LOST -->
+  <div class="panel active" id="lost">
+    <h2><span class="dot lost-dot"></span> Lost Items</h2>
+    <div class="stats">
+      <div class="stat"><b id="lost-total">0</b>Total</div>
+      <div class="stat"><b>0</b>Pending</div>
+      <div class="stat"><b>0</b>Claimed</div>
+      <div class="stat"><b>0</b>Returned</div>
+    </div>
+    <input class="search" placeholder="Search lost items...">
+    <div class="list" id="lost-items"></div>
+  </div>
+
+  <!-- FOUND -->
+  <div class="panel" id="found">
+    <h2><span class="dot found-dot"></span> Found Items</h2>
+    <div class="stats">
+      <div class="stat"><b id="found-total">0</b>Total</div>
+      <div class="stat"><b>0</b>Pending</div>
+      <div class="stat"><b>0</b>Claimed</div>
+      <div class="stat"><b>0</b>Returned</div>
+    </div>
+    <input class="search" placeholder="Search found items...">
+    <div class="list" id="found-items"></div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="modal-title"></h3>
+    <p id="modal-desc"></p>
+    <p id="modal-loc"></p>
+    <p id="modal-date"></p>
+
+    <div class="actions">
+      <button onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function showPanel(type, btn) {
+  document.getElementById("lost").classList.remove("active");
+  document.getElementById("found").classList.remove("active");
+  document.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(type).classList.add("active");
+  btn.classList.add("active");
+}
+
+function openModal(item) {
+  document.getElementById("modal-title").innerText = item.title;
+  document.getElementById("modal-desc").innerText = item.description || "";
+  document.getElementById("modal-loc").innerText = "Location: " + item.location;
+  document.getElementById("modal-date").innerText = "Date: " + new Date(item.date).toDateString();
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadLostItems();
+  loadFoundItems();
+});
+
+async function loadLostItems() {
+  const res = await fetch("http://localhost:5000/api/lost");
+  const data = await res.json();
+
+  document.getElementById("lost-total").innerText = data.length;
+
+  const container = document.getElementById("lost-items");
+  container.innerHTML = "" ;
+
+  data.forEach(item => {
+    container.innerHTML += `
+      <div class="item" onclick='selectLost(this, ${JSON.stringify(item)})'>
+        <h4>${item.title}</h4>
+
+        <div class="info">
+          📍 ${item.location}<br>
+          📅 ${new Date(item.dateLost).toDateString()}<br>
+          👤 ${item.userId?.email || ""}
+        </div>
+
+        ${item.imageUrl ? `
+          <button 
+            style="margin-top:8px"
+            onclick="event.stopPropagation(); window.open('http://localhost:5000${item.imageUrl}', '_blank')" >
+            View Image
+          </button>
+        ` : ""}
+      </div>
+    `;
+  });
+}
+
+
+async function loadFoundItems() {
+  const res = await fetch("http://localhost:5000/api/found");
+  const data = await res.json();
+
+  document.getElementById("found-total").innerText = data.length;
+
+  const container = document.getElementById("found-items");
+  container.innerHTML = "";
+
+  data.forEach(item => {
+    container.innerHTML += `
+      <div class="item" onclick='selectFound(this, ${JSON.stringify(item)})'>
+        <h4>${item.title}</h4>
+
+        <div class="info">
+          📍 ${item.location}<br>
+          📅 ${new Date(item.dateFound).toDateString()}<br>
+          👤 ${item.userId?.email || ""}
+        </div>
+
+        ${item.imageUrl ? `
+  <button onclick="event.stopPropagation(); window.open('http://localhost:5000${item.imageUrl}', '_blank')">
+    View Image
+  </button>
+` : ""}
+
+      </div>
+    `;
+  });
+}
+
+
+let selectedLost = null;
+let selectedFound = null;
+
+function selectLost(el, item) {
+  document.querySelectorAll("#lost-items .item").forEach(i => i.classList.remove("selected"));
+  el.classList.add("selected");
+  selectedLost = item;
+  checkMatchReady();
+}
+
+function selectFound(el, item) {
+  document.querySelectorAll("#found-items .item").forEach(i => i.classList.remove("selected"));
+  el.classList.add("selected");
+  selectedFound = item;
+  checkMatchReady();
+}
+
+function checkMatchReady() {
+  const bar = document.getElementById("matchBar");
+  if (selectedLost && selectedFound) {
+    bar.style.display = "flex";
+  } else {
+    bar.style.display = "none";
+  }
+}
+
+async function matchItems() {
+  try {
+    const res = await fetch("http://localhost:5000/api/admin/matches", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + localStorage.getItem("adminToken")
+      },
+      body: JSON.stringify({
+        lostItemId: selectedLost._id || selectedLost.id,
+        foundItemId: selectedFound._id || selectedFound.id
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.message || "Match failed");
+      return;
+    }
+
+    alert("✅ Match successful! Emails sent to both users.");
+
+  } catch (err) {
+    alert("Backend error or email failed");
+    console.error(err);
+  }
+}
+
+
+//Logout button function
+
+function logoutAdmin() {
+  // remove admin token
+  localStorage.removeItem("adminToken");
+
+  // redirect to login page
+  window.location.href = "/frontend/index.html"; 
+  // 👆 agar tumhara login page ka path alag ho to bata dena
+}
+
+
+
+
+</script>
+
+<div class="match-bar" id="matchBar">
+  <span>✅ Lost & Found selected</span>
+  <button onclick="matchItems()">Match Found</button>
+</div>
+
+
+</body>
+</html>

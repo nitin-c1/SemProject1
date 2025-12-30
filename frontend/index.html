@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost & Found Portal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <div class="logo-icon">📍</div>
+                    <h1>City Lost & Found</h1>
+                </div>
+                <nav class="nav">
+                    <a href="#" onclick="showPage('home')" class="nav-link">Home</a>
+                    <a href="#" onclick="showPage('browse')" class="nav-link">Browse Items</a>
+                    <a href="#" onclick="showPage('report')" class="nav-link">Report Item</a>
+                    <div id="auth-nav">
+                        <a href="#" onclick="showPage('login')" class="btn btn-outline">Sign In</a>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content">
+
+        <!-- claim demo-->
+        <!-- Home Page -->
+        <div id="home-page" class="page active">
+            <!-- Hero Section -->
+            <section class="hero">
+                <div class="container">
+                    <div class="hero-content">
+                        <h2>Lost Something? Found Something?</h2>
+                        <p>Connect with your campus community to reunite lost items with their owners</p>
+                        
+                        <!-- Search Bar -->
+                        <div class="search-container">
+                            <div class="search-box">
+                                <span class="search-icon">🔍</span>
+                                <input type="text" id="search-input" placeholder="Search for lost or found items...">
+                                <button class="btn btn-primary" onclick="performSearch()">Search</button>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="action-buttons">
+                            <button class="btn btn-danger" onclick="showPage('report-lost')">Report Lost Item</button>
+                            <button class="btn btn-success-outline" onclick="showPage('report-found')">Report Found Item</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats Section -->
+            <section class="stats">
+                <div class="container">
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-icon">👥</div>
+                            <h3>1,247</h3>
+                            <p>Active Users</p>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">🛡️</div>
+                            <h3>892</h3>
+                            <p>Items Reunited</p>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-icon">⏰</div>
+                            <h3>86</h3>
+                            <p>Items This Week</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categories Section -->
+            <section class="categories">
+                <div class="container">
+                    <h3>Browse by Category</h3>
+                    <div class="categories-grid" id="categories-grid">
+                        <!-- Categories will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recent Items Section -->
+            <section class="recent-items">
+                <div class="container">
+                    <div class="section-header">
+                        <h3>Recent Activity</h3>
+                        <button class="btn btn-outline" onclick="showPage('browse')">View All Items</button>
+                    </div>
+                    <div class="items-grid" id="recent-items-grid">
+                        <!-- Recent items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Browse Page -->
+        <div id="browse-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Browse Items</h2>
+                    <p>Find lost and found items on campus</p>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters">
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" onclick="filterByType('all')">All Items</button>
+                        <button class="filter-tab" onclick="filterByType('lost')">Lost Items</button>
+                        <button class="filter-tab" onclick="filterByType('found')">Found Items</button>
+                    </div>
+                    <div class="filter-controls">
+                        <select id="category-filter" onchange="filterByCategory()">
+                            <option value="">All Categories</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="bags">Bags</option>
+                            <option value="accessories">Accessories</option>
+                            <option value="books">Books</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="keys">Keys</option>
+                        </select>
+                        <input type="text" id="search-filter" placeholder="Search items..." oninput="filterBySearch()">
+                    </div>
+                </div>
+
+                <!-- Items Grid -->
+                <div class="items-grid" id="browse-items-grid">
+                    <!-- Items will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Page -->
+        <div id="report-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Report an Item</h2>
+                    <p>Help reunite lost items with their owners</p>
+                </div>
+                <div class="report-options">
+                    <div class="report-card" onclick="showPage('report-lost')">
+                        <div class="report-icon lost">📱</div>
+                        <h3>Report Lost Item</h3>
+                        <p>I lost something and need help finding it</p>
+                    </div>
+                    <div class="report-card" onclick="showPage('report-found')">
+                        <div class="report-icon found">🎒</div>
+                        <h3>Report Found Item</h3>
+                        <p>I found something and want to return it</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Lost Item Page -->
+        <div id="report-lost-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Report Lost Item</h2>
+                    <p>Provide details about your lost item</p>
+                </div>
+                <form class="report-form" onsubmit="submitLostItem(event)">
+                    <div class="form-group">
+                        <label for="lost-title">Item Name *</label>
+                        <input type="text" id="lost-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lost-category">Category *</label>
+                        <select id="lost-category" required>
+                            <option value="">Select Category</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="bags">Bags</option>
+                            <option value="accessories">Accessories</option>
+                            <option value="books">Books</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="keys">Keys</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="lost-description">Description *</label>
+                        <textarea id="lost-description" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="lost-location">Last Seen Location *</label>
+                        <input type="text" id="lost-location" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lost-date">Date Lost *</label>
+                        <input type="date" id="lost-date" required>
+                    </div>
+                    <div class="form-group">
+  <label for="lost-contact">Contact Number</label>
+  <input type="tel" id="lost-contact" placeholder="Enter your contact number" required>
+</div>
+
+                    <!-- demo-->
+                     <div class="upload-box" id="uploadBox">
+  <input
+    type="file"
+    id="fileInput"
+    name="image"
+    accept="image/*"
+    hidden
+  />
+  <p id="uploadText">
+    Upload a file or drag and drop <br>
+    <small>PNG, JPG, GIF up to 10MB</small>
+  </p>
+</div>
+
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="showPage('report')">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Report Lost Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Report Found Item Page -->
+        <div id="report-found-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>Report Found Item</h2>
+                    <p>Help return this item to its owner</p>
+                </div>
+                <form class="report-form" onsubmit="submitFoundItem(event)">
+                    <div class="form-group">
+                        <label for="found-title">Item Name *</label>
+                        <input type="text" id="found-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="found-category">Category *</label>
+                        <select id="found-category" required>
+                            <option value="">Select Category</option>
+                            <option value="electronics">Electronics</option>
+                            <option value="bags">Bags</option>
+                            <option value="accessories">Accessories</option>
+                            <option value="books">Books</option>
+                            <option value="clothing">Clothing</option>
+                            <option value="keys">Keys</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="found-description">Description *</label>
+                        <textarea id="found-description" rows="4" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="found-location">Found Location *</label>
+                        <input type="text" id="found-location" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="found-date">Date Found *</label>
+                        <input type="date" id="found-date" required>
+                    </div>
+                    <div class="form-group">
+  <label for="found-contact">Contact Number</label>
+  <input type="tel" id="found-contact" placeholder="Enter your contact number" required>
+</div>
+
+                    <!--demo-->
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="showPage('report')">Cancel</button>
+                        <button type="submit" class="btn btn-success">Report Found Item</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Login Page -->
+        <div id="login-page" class="page">
+            <div class="container">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <h2>Sign In</h2>
+                        <p>Access your account to manage your items</p>
+                        <form onsubmit="handleLogin(event)">
+                            <div class="form-group">
+                                <label for="login-email">Email</label>
+                                <input type="email" id="login-email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="login-password">Password</label>
+                                <input type="password" id="login-password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+                        </form>
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-full"
+                        style="margin-top:12px"
+                        onclick="openAdminLogin()">
+                        Login as Admin
+                    </button>
+
+                        <p class="auth-link">Don't have an account? <a href="#signup-page" onclick="showPage('signup')">Sign up</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signup Page -->
+        <div id="signup-page" class="page">
+            <div class="container">
+                <div class="auth-container">
+                    <div class="auth-card">
+                        <h2>Create Account</h2>
+                        <p>Join the campus community</p>
+                        <form onsubmit="handleSignup(event)">
+                            <div class="form-group">
+                                <label for="signup-name">Full Name</label>
+                                <input type="text" id="signup-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-email">Email</label>
+                                <input type="email" id="signup-email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="signup-password">Password</label>
+                                <input type="password" id="signup-password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                        </form>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline btn-full"
+                            style="margin-top:12px"
+                            onclick="openAdminLogin()">
+                            Login as Admin
+                        </button>
+
+                        <p class="auth-link">Already have an account? <a href="#" onclick="showPage('login')">Sign in</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        
+
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h2>My Dashboard</h2>
+                    <p>Manage your reported items and account</p>
+                </div>
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3>3</h3>
+                        <p>Items Reported</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>1</h3>
+                        <p>Items Reunited</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>2</h3>
+                        <p>Active Items</p>
+                    </div>
+                </div>
+                <div class="dashboard-content">
+                    <h3>Your Items</h3>
+                    <div class="items-grid" id="user-items-grid">
+                        <!-- User items will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!--claim demo-->
+    <div id="admin-page" class="page">
+    <div class="container">
+        <div class="page-header">
+            <h2>Admin Dashboard</h2>
+            <p>Manage claims</p>
+        </div>
+        <div id="admin-claims-grid" class="items-grid">
+            <!-- Claims will be populated here -->
+        </div>
+    </div>
+</div>
+
+<!--claim demo-->
+
+</div>
+
+
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <h4>City Lost & Found Portal</h4>
+                <p>Connecting our City, one item at a time.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ADMIN LOGIN MODAL -->
+<div id="admin-login-modal" class="modal" style="display:none;">
+  <div class="modal-content" style="max-width:420px">
+    
+    <span class="close-btn" onclick="closeAdminLogin()">&times;</span>
+
+    <h3>Admin Login</h3>
+    <p></p>
+
+    <form onsubmit="handleAdminLogin(event)">
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input type="email" id="admin-email" required>
+      </div>
+
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="admin-password" required>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full">
+        Login
+      </button>
+    </form>
+
+  </div>
+</div>
+
+
+    <script src="script.js"></script>
+
+    
+    
+</body>
+</html>
